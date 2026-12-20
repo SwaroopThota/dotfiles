@@ -86,12 +86,14 @@ remove_if_ours "$HOME_DIR/.config/zellij/config.kdl" "// ~/.config/zellij/config
 remove_if_ours "$HOME_DIR/.config/starship.toml" ""
 remove_if_ours "$HOME_DIR/.config/direnv/direnv.toml" "[global]"
 remove_if_ours "$HOME_DIR/.config/opencode/opencode.jsonc" "Local Ollama integration"
+remove_if_ours "$HOME_DIR/.config/herdr-core/config.toml" "# Default shell for new Herdr terminals and recovery shells."
 
 # Remove empty config dirs left behind (rmdir only succeeds when empty)
 rmdir "$HOME_DIR/.config/ghostty" \
       "$HOME_DIR/.config/tmux" \
       "$HOME_DIR/.config/zellij" \
       "$HOME_DIR/.config/direnv" \
+      "$HOME_DIR/.config/herdr-core" \
       "$HOME_DIR/.config/opencode" 2>/dev/null || true
 
 # 4. Zsh config dir (only the subdirs created by setup.sh)

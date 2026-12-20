@@ -502,6 +502,11 @@ quiet = true
 warn_timeout = "5s"
 EOF
 
+write_file "$HOME_DIR/.config/herdr-core/config.toml" <<'EOF'
+# Default shell for new Herdr terminals and recovery shells.
+shell = ["/usr/bin/zsh"]
+EOF
+
 log "Configuring git (delta pager + aliases)"
 backup_path "$HOME_DIR/.gitconfig"
 if command -v git >/dev/null 2>&1; then

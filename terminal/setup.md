@@ -1,6 +1,6 @@
 # Terminal Setup — Fedora 45 + Ghostty + Zsh
 
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 Machine: Fedora Linux 45 (Budgie), Ghostty 1.4.0, NVIDIA GTX 1050 Mobile (4 GB VRAM), 7.6 GB RAM, x86_64.
 
 This document covers everything installed or changed in the terminal customization session:
@@ -18,6 +18,7 @@ tmux/zellij, Neovim (kickstart.nvim), Nerd Font, opencode AI helpers, and local 
 - [Starship prompt (Tokyo Night)](#starship-prompt-tokyo-night)
 - [Starship tweak guide](#starship-tweak-guide)
 - [Ghostty terminal](#ghostty-terminal)
+- [Herdr terminal shell](#herdr-terminal-shell)
 - [Nerd Font (Cascadia Code NF)](#nerd-font-cascadia-code-nf)
 - [fzf](#fzf)
 - [fzf-tab](#fzf-tab)
@@ -113,6 +114,7 @@ tmux/zellij, Neovim (kickstart.nvim), Nerd Font, opencode AI helpers, and local 
 | `~/.gitconfig`                           | delta pager + git aliases (`st`, `lg`)                                 |
 | `~/.config/direnv/direnv.toml`           | quiet direnv                                                           |
 | `~/.config/opencode/opencode.jsonc`      | Ollama provider block                                                  |
+| `~/.config/herdr-core/config.toml`       | forces zsh for Herdr terminals and recovery shells                     |
 | `~/.config/nvim/`                        | kickstart.nvim (uses Neovim's built-in `vim.pack`)                     |
 
 Backups of overwritten non-empty files: `~/.config/backups-terminal-setup/` (the original Ghostty config was 0 bytes, so nothing to back up). Bash files (`~/.bashrc`, `~/.bash_profile`) were never modified.
@@ -136,7 +138,7 @@ INSTALL_OLLAMA=1 ~/dev/terminal/setup.sh   # also installs Ollama + pulls qwen2.
 
 ### `backup.sh` — timestamped config archive
 
-Captures `.zshrc`, zsh conf/functions/completions (not the re-clonable `plugins/`), starship, ghostty, tmux, zellij, `.gitconfig`, direnv, `~/.config/nvim` (minus `.git`), and `opencode.jsonc` into `~/config-backups/terminal-setup-<stamp>.tar.gz`.
+Captures `.zshrc`, zsh conf/functions/completions (not the re-clonable `plugins/`), starship, ghostty, tmux, zellij, `.gitconfig`, direnv, herdr-core `config.toml`, `~/.config/nvim` (minus `.git`), and `opencode.jsonc` into `~/config-backups/terminal-setup-<stamp>.tar.gz`.
 
 ```bash
 ~/dev/terminal/backup.sh
@@ -251,6 +253,15 @@ style = "bold blue"
 - **Customize:** edit the file. Common options: `font-size = 12`, `background-opacity = 0.9` (set `1.0` to disable transparency), `background-blur = false` to disable blur, `theme = Catppuccin Mocha` / `Gruvbox Dark` / `TokyoNight Day`, `window-padding-x/y`, `cursor-style = bar`, more `keybind = ...` lines. Run `ghostty +show-config --default --docs` to see all options.
 - **Troubleshooting:** config error on reload → run `ghostty +validate-config --config-file=$HOME/.config/ghostty/config.ghostty`; if Ghostty still opens bash → press `Ctrl+Shift+,` or fully quit/reopen Ghostty; verify with `SHELL=/bin/bash ghostty +show-config | grep '^command'` → should be `/usr/bin/zsh`. If a new shell lacks updated `$SHELL`, log out/in or reboot. Remove `command = /usr/bin/zsh` to let Ghostty follow `$SHELL` again.
 - **Remove:** delete/restore `~/.config/ghostty/config.ghostty`, or remove the Fedora package (`sudo dnf remove ghostty`; keep the repo config if added via COPR: see `dnf repolist` → `copr:...:ghostty`).
+
+## Herdr terminal shell
+
+- **Why:** Herdr's core was started while the session still had `SHELL=/bin/bash`; its new terminals need to use zsh explicitly.
+- **What:** `~/.config/herdr-core/config.toml` sets `shell = ["/usr/bin/zsh"]`. Verified a new Herdr terminal runs `/usr/bin/zsh` (zsh 5.9.2) and loads the Starship prompt from `~/.zshrc`.
+- **How to use:** new Herdr spaces/tabs/splits start zsh automatically. Config changes apply on the next core launch; `herdr-core server restart` keeps running terminals alive. Herdr's app settings (look, alerts, fonts, etc.) are separate in `~/.config/herdr-app/settings.json`.
+- **Where:** `~/.config/herdr-core/config.toml` (terminal core); `~/.config/herdr-app/` (app settings, keybindings, mods, docs). CLI help: `hc --help`, `hc --skill`, `herdr-app commands`.
+- **Troubleshooting:** check the core with `hc server status --json`, open a test shell with `hc run --bg --name zsh-check`, inspect it with `hc read zsh-check`, then clean up with `hc kill zsh-check && hc rm zsh-check`. If `$SHELL` inside a terminal still shows `/bin/bash`, that is the inherited environment variable from the older desktop session; zsh is still the actual running shell (`echo $ZSH_VERSION`). Log out/in to refresh the desktop session's `$SHELL`. A config error is logged in `~/.local/state/herdr-core/default/core.log`.
+- **Remove:** delete `~/.config/herdr-core/config.toml`, then restart the core (`hc server restart`) to fall back to the core's default shell.
 
 ## Nerd Font (Cascadia Code NF)
 

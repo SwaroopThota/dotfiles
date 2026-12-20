@@ -25,6 +25,7 @@ ITEMS=(
   ".config/zellij/config.kdl"
   ".gitconfig"
   ".config/direnv/direnv.toml"
+  ".config/herdr-core/config.toml"
   ".config/nvim"
   ".config/opencode/opencode.jsonc"
 )
